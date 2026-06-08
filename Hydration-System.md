@@ -60,3 +60,20 @@ Periodically restores thirst (configurable interval and amount).
 - *Default*:
   - `farmersdelight:nourishment`
   - `farm_and_charm:sustenance`
+
+---
+
+## Custom Mob Effects
+
+Yet-Another-Thirst introduces two custom potion effects to directly affect player hydration:
+
+### 1. Hydration (`yet_another_thirst:hydration`)
+- **Type**: Beneficial (Light Blue)
+- **Mechanics**: Restores thirst and quenched levels every tick.
+- **Scaling**: Restores `hydrationEffectThirstPerTick` (default: `1`) thirst and `hydrationEffectQuenchedPerTick` (default: `1`) quenched per tick, multiplied by the effect level (amplifier + 1).
+
+### 2. Thirsty (`yet_another_thirst:thirsty`)
+- **Type**: Harmful (Brownish Orange)
+- **Mechanics**: Adds thirst exhaustion to the player every tick.
+- **Scaling**: Adds `thirstyEffectExhaustionPerTick` (default: `0.005`) thirst exhaustion per tick, multiplied by the effect level (amplifier + 1). This accelerates overall thirst depletion.
+

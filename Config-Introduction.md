@@ -40,6 +40,13 @@ Controls all core gameplay mechanics. In multiplayer, these options must be conf
 | `regenThirstInterval` | Integer | `40` | `1` to `72000` | Interval in ticks between thirst regeneration ticks when a regen effect is active. |
 | `regenThirstAmount` | Integer | `1` | `1` to `20` | Amount of thirst restored per regeneration tick. |
 
+#### `[effects]`
+| Configuration Key | Type | Default | Range / Format | Description |
+| :--- | :---: | :---: | :---: | :--- |
+| `hydrationEffectThirstPerTick` | Integer | `1` | `0` to `20` | Base thirst restored by the Hydration effect each tick per effect level. |
+| `hydrationEffectQuenchedPerTick` | Integer | `1` | `0` to `20` | Base quenched restored by the Hydration effect each tick per effect level. |
+| `thirstyEffectExhaustionPerTick` | Double | `0.005` | `0.0` to `4.0` | Base thirst exhaustion added by the Thirsty effect each tick per effect level. |
+
 #### `[compatibility]`
 | Configuration Key | Type | Default | Options / Range | Description |
 | :--- | :---: | :---: | :---: | :--- |
