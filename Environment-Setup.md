@@ -1,69 +1,66 @@
 # Environment Setup
 
-If you are a developer looking to compile Yet-Another-Thirst or integrate it into your own modding environment, here is how you can get started.
+Guidance for compiling Yet-Another-Thirst or integrating it into your developer environment.
 
-## Project Structure
+## Project Architecture
 
-Yet-Another-Thirst is a multi-loader project targeting **Forge** and **NeoForge** on Minecraft 1.20.1 using Java 17.
+Yet-Another-Thirst is a multi-loader project targeting **Forge**, **NeoForge**, and **Fabric** on **Minecraft 1.20.1 (Java 17)** and **Minecraft 1.21 / 1.21.1 (Java 21)**.
 
-- `/common/`: Platform-neutral mod logic, events, mixins, registries, and item definitions.
-- `/forge/`: Forge-specific mod entry points and event setups.
-- `/neoforge/`: NeoForge-specific mod entry points and event setups.
+```
+Yet-Another-Thirst/
+├── common/    # Loader-agnostic game logic, events, mixins, registries, API
+├── forge/     # Forge entry point, capabilities, and platform service implementation
+├── neoforge/  # NeoForge entry point, attachments, and platform service implementation
+├── fabric/    # Fabric entry point, fluid storage, screens, and platform service implementation
+└── buildSrc/  # Shared Gradle convention plugin (multiloader-common.gradle)
+```
+
+Platform abstraction utilizes Java `ServiceLoader`: `common` defines `IPlatformHelper` in `platform/services/`, resolved through `Services.PLATFORM`.
 
 ---
 
 ## Compiling Yet-Another-Thirst
 
-### 1. Requirements
-- **Java Development Kit (JDK) 17**
-- Internet connection (to fetch Gradle dependencies and Minecraft assets)
+### Requirements
+- **JDK 17** (for 1.20.1 branches) or **JDK 21** (for 1.21 branches)
+- Active internet connection for Gradle dependencies and Minecraft assets
 
-### 2. Basic Build Commands
-Open a terminal in the root project folder:
+### Gradle Build Commands
 
 ```bash
-# Build the entire project and output jars for all loaders
+# Build all subprojects (generates jars for all supported loaders)
 ./gradlew build
 
-# Build only the Forge loader jar
+# Build a specific loader jar
 ./gradlew :forge:build
-
-# Build only the NeoForge loader jar
 ./gradlew :neoforge:build
+./gradlew :fabric:build
 
-# Clean build cache
+# Clean build artifacts
 ./gradlew clean
 ```
 
-### 3. Running/Testing Locally
-To start a local Minecraft client with Yet-Another-Thirst loaded:
+### Running Test Clients Locally
 
 ```bash
-# Run Forge client
+# Run client environment
 ./gradlew :forge:runClient
-
-# Run NeoForge client
 ./gradlew :neoforge:runClient
-```
+./gradlew :fabric:runClient
 
-To start a dedicated server:
-
-```bash
-# Run Forge server
+# Run dedicated test server
 ./gradlew :forge:runServer
-
-# Run NeoForge server
 ./gradlew :neoforge:runServer
+./gradlew :fabric:runServer
 ```
 
 ---
 
-## Developer Integration (CurseMaven)
+## CurseMaven Integration
 
-To add Yet-Another-Thirst as a dependency in your own project, configure CurseMaven:
+To add Yet-Another-Thirst as a dependency in your mod:
 
 ### 1. Declare the Repository
-In your project's `build.gradle` repositories block:
 
 ```groovy
 repositories {
@@ -77,17 +74,10 @@ repositories {
 ```
 
 ### 2. Declare the Dependency
-In your dependencies block:
 
 ```groovy
 dependencies {
-    // Replace FILE_ID with the desired Yet-Another-Thirst CurseForge build file ID
-    implementation fg.deobf("curse.maven:yet-another-thirst-987654:FILE_ID")
+    // Replace FILE_ID with the target CurseForge build file ID
+    implementation fg.deobf("curse.maven:yet-another-thirst-679270:FILE_ID")
 }
 ```
-
-### 3. Generate Runs
-After adding the dependency, update your workspace runs. For example:
-- IntelliJ IDEA: `./gradlew genIntellijRuns`
-- Eclipse: `./gradlew eclipse`
-- VS Code / Generic: `./gradlew compileJava`

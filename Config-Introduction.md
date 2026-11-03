@@ -1,118 +1,163 @@
 # Config Introduction
 
-Yet-Another-Thirst consolidates all configuration files into a single folder within your Minecraft instance directory:
+Yet-Another-Thirst features a modular configuration structure located in:
 
 📂 `config/yet_another_thirst/`
 
-The mod splits configuration between client-only visual adjustments and server-authoritative gameplay settings.
+Depending on the mod loader, configuration files use **TOML** (Forge, NeoForge) or **JSON** (Fabric). Automatic migration handles upgrading from legacy single-file configs, and 1.21 builds support configuration auto-healing to inject new keys into existing files without resetting changes.
 
 ---
 
-## Configuration Files
+## File Overview
 
-### 1. `client.toml`
-Contains client-side visual adjustments. Modifying it does not affect server gameplay and can be tweaked in multiplayer.
-
-#### `[hud]`
-| Configuration Key | Type | Default | Range | Description |
-| :--- | :---: | :---: | :---: | :--- |
-| `hudXOffset` | Integer | `0` | `-512` to `512` | Horizontal pixel offset for the thirst droplets HUD bar (positive = right). |
-| `hudYOffset` | Integer | `0` | `-512` to `512` | Vertical pixel offset for the thirst droplets HUD bar (positive = down). |
+| File | Loader Format | Authority | Contents |
+| :--- | :--- | :---: | :--- |
+| `common.toml` / `common.json` | TOML / JSON | Server | General hydration rules, mob effects, dehydration damage, climate depletion, water purity chances, world altitudes, and hand drinking. |
+| `items.toml` / `items.json` | TOML / JSON | Server | Water bottle stack sizes, custom drinks and juicy foods lists, blacklist, Filter Frame speeds and durabilities, Water Boiler capacity and energy. |
+| `compat.toml` / `compat.json` | TOML / JSON | Server | AppleSkin, Tough As Nails, Cold Sweat, Supernatural, Vampirism, and EnvironmentZ integrations. |
+| `client.toml` / `client.json` | TOML / JSON | Client | HUD droplet bar horizontal and vertical pixel offsets. |
 
 ---
 
-### 2. `common.toml`
-Controls all core gameplay mechanics. In multiplayer, these options must be configured on the server side.
+## 1. `common.toml` / `common.json`
 
-#### `[general]`
-| Configuration Key | Type | Default | Range / Format | Description |
-| :--- | :---: | :---: | :---: | :--- |
-| `extraHydrationConvertsToQuenched` | Boolean | `true` | `true`/`false` | Convert overflow hydration into quenched bonus. |
-| `thirstDepletesInPeaceful` | Boolean | `false` | `true`/`false` | Allow thirst to deplete in Peaceful difficulty. |
-| `drinkRainWater` | Boolean | `true` | `true`/`false` | Allow players to drink rain water by looking up while it rains. |
-| `depletesWhenNausea` | Boolean | `true` | `true`/`false` | Deplete thirst faster while the player has the Nausea effect. |
-| `sprintPrevention` | Boolean | `true` | `true`/`false` | Prevent sprinting when thirst is at or below the sprint threshold. |
-| `sprintThreshold` | Integer | `6` | `0` to `20` | Thirst value at or below which sprinting is blocked (6 = 3 droplets). |
-| `dehydrationHaltsHealthRegen` | Boolean | `true` | `true`/`false` | Prevent natural health regeneration while the thirst bar is not full. |
-| `suspendThirstEffects` | List of Strings | `["tombstone:ghostly_shape"]` | `'effect_id'` or `'id op amp'` | Effects that completely suspend all thirst mechanics (thirst frozen, immune to damage, sprinting not blocked). |
-| `pauseDepletionEffects` | List of Strings | `["farmersdelight:nourishment", ...]` | `'effect_id'` or `'id op amp'` | Effects that pause thirst depletion from movement/exhaustion. |
-| `regenThirstEffects` | List of Strings | `["farmersdelight:nourishment", ...]` | `'effect_id'` or `'id op amp'` | Effects that periodically restore thirst level. |
-| `regenThirstInterval` | Integer | `40` | `1` to `72000` | Interval in ticks between thirst regeneration ticks when a regen effect is active. |
-| `regenThirstAmount` | Integer | `1` | `1` to `20` | Amount of thirst restored per regeneration tick. |
+### `[general]`
+| Key | Type | Default | Description |
+| :--- | :---: | :---: | :--- |
+| `extraHydrationConvertsToQuenched` | Boolean | `true` | Convert overflow hydration into quenched buffer points. |
+| `thirstDepletesInPeaceful` | Boolean | `false` | Allow thirst to deplete in Peaceful difficulty. |
+| `drinkRainWater` | Boolean | `true` | Allow players to drink rain by looking straight up during storms. |
+| `depletesWhenNausea` | Boolean | `true` | Deplete thirst faster while the player has Nausea. |
+| `sprintPrevention` | Boolean | `true` | Block sprinting when thirst drops to or below the sprint threshold. |
+| `sprintThreshold` | Integer | `6` | Thirst level at or below which sprinting is disabled (6 = 3 droplets). |
+| `dehydrationHaltsHealthRegen` | Boolean | `true` | Suspend natural food regeneration while the thirst bar is not completely full. |
+| `suspendThirstEffects` | List of Strings | `["tombstone:ghostly_shape"]` | Effects that completely suspend thirst ticking, damage, and sprint lockout. |
+| `pauseDepletionEffects` | List of Strings | `["farmersdelight:nourishment", ...]` | Effects that pause exhaustion depletion from movement. |
+| `regenThirstEffects` | List of Strings | `["farmersdelight:nourishment", ...]` | Effects that periodically restore thirst. |
+| `regenThirstInterval` | Integer | `40` | Tick interval between regeneration pulses from regen effects. |
+| `regenThirstAmount` | Integer | `1` | Thirst points restored per regeneration pulse. |
 
-#### `[effects]`
-| Configuration Key | Type | Default | Range / Format | Description |
-| :--- | :---: | :---: | :---: | :--- |
-| `hydrationEffectThirstPerTick` | Integer | `1` | `0` to `20` | Base thirst restored by the Hydration effect each tick per effect level. |
-| `hydrationEffectQuenchedPerTick` | Integer | `1` | `0` to `20` | Base quenched restored by the Hydration effect each tick per effect level. |
-| `thirstyEffectExhaustionPerTick` | Double | `0.005` | `0.0` to `4.0` | Base thirst exhaustion added by the Thirsty effect each tick per effect level. |
+### `[effects]`
+| Key | Type | Default | Description |
+| :--- | :---: | :---: | :--- |
+| `hydrationEffectThirstPerTick` | Integer | `1` | Base thirst restored per tick per level of the Hydration effect. |
+| `hydrationEffectQuenchedPerTick` | Integer | `1` | Base quenched restored per tick per level of the Hydration effect. |
+| `thirstyEffectExhaustionPerTick` | Double | `0.005` | Base thirst exhaustion added per tick per level of the Thirsty effect. |
 
-#### `[compatibility]`
-| Configuration Key | Type | Default | Options / Range | Description |
-| :--- | :---: | :---: | :---: | :--- |
-| `appleSkinThirstTooltip` | Boolean | `true` | `true`/`false` | Add YAT thirst and quenched values to item tooltips when AppleSkin is loaded. |
-| `appleSkinThirstHudPreview` | Boolean | `true` | `true`/`false` | Preview held item thirst restoration on the thirst HUD when AppleSkin is loaded. |
-| `toughAsNailsMode` | Enum | `"AUTO_DISABLE_YAT"` | `OFF`, `AUTO_DISABLE_YAT`, `ITEMS_ONLY`, `FORCE_YAT` | Tough As Nails handling mode (AUTO_DISABLE_YAT stops YAT when TAN is loaded). |
-| `coldSweatDehydrationModifier` | Boolean | `true` | `true`/`false` | Use Cold Sweat body temperature to increase dehydration when hot. |
-| `coldSweatReplacesEnvironmentModifiers` | Boolean | `true` | `true`/`false` | Replace YAT biome/Nether temperature modifiers with Cold Sweat body temperature. |
-| `coldSweatHotBodyTemperature` | Double | `50.0` | `-150.0` to `150.0` | Cold Sweat body temperature where extra dehydration starts. |
-| `coldSweatBurningBodyTemperature` | Double | `100.0` | `-150.0` to `150.0` | Cold Sweat body temperature where extra dehydration reaches the configured maximum. |
-| `coldSweatMaxDehydrationModifier` | Double | `1.75` | `1.0` to `10.0` | Maximum dehydration multiplier applied at or above burning body temperature. |
-| `supernaturalVampireSuspendsThirst` | Boolean | `true` | `true`/`false` | Suspend YAT thirst and hide HUD for Supernatural vampires. |
-| `vampirismVampireSuspendsThirst` | Boolean | `true` | `true`/`false` | Suspend YAT thirst and hide HUD for Vampirism vampires. |
+### `[dehydration]`
+| Key | Type | Default | Description |
+| :--- | :---: | :---: | :--- |
+| `dehydrationDamage` | Double | `1.0` | Damage dealt per dehydration pulse when thirst is 0. |
+| `damageIntervalTicks` | Integer | `40` | Tick interval between dehydration damage pulses. |
+| `dehydrationDamageEasyLimit` | Double | `10.0` | Minimum health remaining on Easy difficulty when damaged by dehydration. |
+| `dehydrationDamageNormalLimit` | Double | `0.0` | Minimum health remaining on Normal difficulty (0.0 = lethal). |
+| `dehydrationDamageHardLimit` | Double | `0.0` | Minimum health remaining on Hard difficulty (0.0 = lethal). |
 
-#### `[dehydration]`
-| Configuration Key | Type | Default | Range | Description |
-| :--- | :---: | :---: | :---: | :--- |
-| `dehydrationDamage` | Double | `1.0` | `0.0` to `100.0` | Amount of damage dealt when dehydrated. |
-| `damageIntervalTicks` | Integer | `40` | `1` to `72000` | Interval in ticks between dehydration damage ticks. |
-| `dehydrationDamageEasyLimit` | Double | `10.0` | `0.0` to `20.0` | Minimum health remaining on Easy difficulty when taking dehydration damage. |
-| `dehydrationDamageNormalLimit` | Double | `0.0` | `0.0` to `20.0` | Minimum health remaining on Normal difficulty when taking dehydration damage. |
-| `dehydrationDamageHardLimit` | Double | `0.0` | `0.0` to `20.0` | Minimum health remaining on Hard difficulty when taking dehydration damage. |
+### `[depletion]`
+| Key | Type | Default | Description |
+| :--- | :---: | :---: | :--- |
+| `thirstDepletionModifier` | Double | `1.2` | Thirst depletion rate relative to vanilla hunger exhaustion. |
+| `netherThirstDepletionModifier` | Double | `3.0` | Depletion multiplier in ultra-warm dimensions (Nether). |
+| `fireResistanceDehydrationModifier` | Double | `0.0` | Depletion multiplier while Fire Resistance is active (0.0 = halts depletion). |
+| `biomeDehydrationModifier` | Boolean | `true` | Scale depletion based on biome temperature and humidity. |
+| `fireProtectionDehydrationModifier` | Boolean | `true` | Reduce heat-based depletion based on equipped Fire Protection armor enchantments. |
+| `environmentModifierHarshness` | Double | `0.5` | Strength with which cool or humid biomes reduce dehydration. |
 
-#### `[depletion]`
-| Configuration Key | Type | Default | Range | Description |
-| :--- | :---: | :---: | :---: | :--- |
-| `thirstDepletionModifier` | Double | `1.2` | `0.0` to `10.0` | Thirst depletion speed relative to hunger (1.0 = same speed). |
-| `netherThirstDepletionModifier` | Double | `3.0` | `1.0` to `10.0` | Thirst depletion speed multiplier in ultra-warm dimensions (Nether). |
-| `fireResistanceDehydrationModifier` | Double | `0.0` | `0.0` to `1.0` | Depletion speed multiplier when Fire Resistance is active (0.0 = no depletion). |
-| `biomeDehydrationModifier` | Boolean | `true` | `true`/`false` | Use biome temperature and humidity to adjust thirst depletion outside ultra-warm dimensions. |
-| `fireProtectionDehydrationModifier` | Boolean | `true` | `true`/`false` | Reduce thirst depletion based on armor Fire Protection enchantment levels. |
-| `environmentModifierHarshness` | Double | `0.5` | `0.0` to `1.0` | How strongly cool or humid biomes reduce dehydration when biome modifiers are enabled. |
+### `[purity]`
+| Key | Type | Default | Description |
+| :--- | :---: | :---: | :--- |
+| `defaultPurity` | Integer | `2` | Fallback purity for water items lacking a tag (0=Dirty, 1=Slightly Dirty, 2=Acceptable, 3=Purified). |
+| `quenchWhenDebuffed` | Boolean | `true` | Grant drink hydration even if dirty water applied a debuff. |
+| `dirtyNauseaChance` | Double | `1.0` | Chance of Nausea+Hunger+Thirsty after drinking Dirty water. |
+| `dirtyPoisonChance` | Double | `0.3` | Chance of Poison after drinking Dirty water. |
+| `slightlyDirtyNauseaChance` | Double | `0.5` | Chance of Nausea+Hunger+Thirsty from Slightly Dirty water. |
+| `slightlyDirtyPoisonChance` | Double | `0.1` | Chance of Poison from Slightly Dirty water. |
+| `acceptableNauseaChance` | Double | `0.05` | Chance of Nausea+Hunger+Thirsty from Acceptable water. |
+| `acceptablePoisonChance` | Double | `0.0` | Chance of Poison from Acceptable water. |
+| `purifiedNauseaChance` | Double | `0.0` | Chance of Nausea+Hunger+Thirsty from Purified water. |
+| `purifiedPoisonChance` | Double | `0.0` | Chance of Poison from Purified water. |
 
-#### `[purity]`
-| Configuration Key | Type | Default | Range | Description |
-| :--- | :---: | :---: | :---: | :--- |
-| `defaultPurity` | Integer | `2` | `0` to `3` | Default purity for water items lacking a tag (0=dirty, 1=slightly dirty, 2=acceptable, 3=purified). |
-| `quenchWhenDebuffed` | Boolean | `true` | `true`/`false` | Grant hydration even if the player received a purity-related debuff. |
-| `dirtyNauseaChance` | Double | `1.0` | `0.0` to `1.0` | Chance of getting Nausea+Hunger after drinking dirty water. |
-| `dirtyPoisonChance` | Double | `0.3` | `0.0` to `1.0` | Chance of getting Poison after drinking dirty water. |
-| `slightlyDirtyNauseaChance` | Double | `0.5` | `0.0` to `1.0` | Chance of Nausea+Hunger from slightly dirty water. |
-| `slightlyDirtyPoisonChance` | Double | `0.1` | `0.0` to `1.0` | Chance of Poison from slightly dirty water. |
-| `acceptableNauseaChance` | Double | `0.05` | `0.0` to `1.0` | Chance of Nausea+Hunger from acceptable water. |
-| `acceptablePoisonChance` | Double | `0.0` | `0.0` to `1.0` | Chance of Poison from acceptable water. |
-| `purifiedNauseaChance` | Double | `0.0` | `0.0` to `1.0` | Chance of Nausea+Hunger from purified water. |
-| `purifiedPoisonChance` | Double | `0.0` | `0.0` to `1.0` | Chance of Poison from purified water. |
+### `[world]`
+| Key | Type | Default | Description |
+| :--- | :---: | :---: | :--- |
+| `mountainsY` | Integer | `100` | Y-level above which harvested water gains +1 purity (mountain springs). |
+| `cavesY` | Integer | `48` | Y-level below which harvested water gains +1 purity (cave springs). |
+| `runningWaterPurificationAmount` | Integer | `1` | Purity levels added to flowing non-source water. |
 
-#### `[world]`
-| Configuration Key | Type | Default | Range | Description |
-| :--- | :---: | :---: | :---: | :--- |
-| `mountainsY` | Integer | `100` | `-64` to `320` | Y-level above which water gains +1 purity (mountain spring water). |
-| `cavesY` | Integer | `48` | `-64` to `320` | Y-level below which water gains +1 purity (cave spring water). |
-| `runningWaterPurificationAmount` | Integer | `1` | `0` to `3` | Purity levels added to non-source running water. |
+### `[handDrinking]`
+| Key | Type | Default | Description |
+| :--- | :---: | :---: | :--- |
+| `canDrinkByHand` | Boolean | `false` | Enable Shift+Right-Click water harvesting with bare hands. |
+| `handDrinkingThirst` | Integer | `3` | Thirst points restored per hand drink. |
+| `handDrinkingQuenched` | Integer | `2` | Quenched points restored per hand drink. |
+| `drinkBothHandsNeeded` | Boolean | `false` | Require both main hand and off hand to be empty to drink. |
 
-#### `[items]`
-| Configuration Key | Type | Default | Format | Description |
-| :--- | :---: | :---: | :---: | :--- |
-| `waterBottleStackSize` | Integer | `64` | `1` to `64` | Maximum stack size for water bottles. |
-| `drinks` | List of Lists | *(Default vanilla/mod drinks)* | `[["id", thirst, quench]]` | Items that restore thirst when drunk. |
-| `foods` | List of Lists | *(Default vanilla/mod foods)* | `[["id", thirst, quench]]` | Items that restore thirst when eaten. |
-| `itemsBlacklist` | List of Strings | `["yet_another_thirst:example_item_1", ...]` | `["item_id", "#tag"]` | Items excluded from thirst restoration. |
+---
 
-#### `[handDrinking]`
-| Configuration Key | Type | Default | Range | Description |
-| :--- | :---: | :---: | :---: | :--- |
-| `canDrinkByHand` | Boolean | `false` | `true`/`false` | Allow players to drink by shift-right-clicking water with an empty hand. |
-| `handDrinkingThirst` | Integer | `3` | `0` to `20` | Thirst restored when drinking by hand. |
-| `handDrinkingQuenched` | Integer | `2` | `0` to `20` | Quenched bonus restored when drinking by hand. |
-| `drinkBothHandsNeeded` | Boolean | `false` | `true`/`false` | Require both hands to be empty to drink by hand. |
+## 2. `items.toml` / `items.json`
+
+### `[items]`
+| Key | Type | Default | Description |
+| :--- | :---: | :---: | :--- |
+| `waterBottleStackSize` | Integer | `64` | Maximum stack size for water bottles (1-64). |
+| `drinks` | List of Lists | *(Defaults)* | Items that restore thirst when consumed. Format: `[["item_id", thirst, quenched]]`. |
+| `foods` | List of Lists | *(Defaults)* | Foods that restore thirst in addition to hunger. Format: `[["item_id", thirst, quenched]]`. |
+| `itemsBlacklist` | List of Strings | `[]` | Items or `#tags` barred from restoring thirst. |
+
+### `[filter]` (Filter Frame - Requires Create)
+| Key | Type | Default | Description |
+| :--- | :---: | :---: | :--- |
+| `filterBaseSpeed` | Integer | `1` | Base throughput speed of the Filter Frame. |
+| `dirtyWaterDecayMultiplier` | Double | `4.0` | Core wear multiplier when filtering Dirty water. |
+| `slightlyDirtyWaterDecayMultiplier` | Double | `2.0` | Core wear multiplier when filtering Slightly Dirty water. |
+| `acceptableWaterDecayMultiplier` | Double | `1.0` | Core wear multiplier when filtering Acceptable water. |
+| `fabricFilterDurability` | Integer | `10000` | Total mB durability of a Fabric Filter Core. |
+| `fabricFilterMaxPurity` | Integer | `1` | Maximum purity achievable with a Fabric Core (1 = Slightly Dirty). |
+| `sandFilterDurability` | Integer | `50000` | Total mB durability of a Sand Filter Core. |
+| `sandFilterMaxPurity` | Integer | `2` | Maximum purity achievable with a Sand Core (2 = Acceptable). |
+| `carbonFilterDurability` | Integer | `250000` | Total mB durability of a Carbon Filter Core. |
+| `carbonFilterMaxPurity` | Integer | `3` | Maximum purity achievable with a Carbon Core (3 = Purified). |
+
+### `[boiler]` (Water Boiler - Forge & NeoForge)
+| Key | Type | Default | Description |
+| :--- | :---: | :---: | :--- |
+| `waterBoilerCapacity` | Integer | `2000` | Internal fluid tank capacity in mB for input and output tanks. |
+| `waterBoilerBoilTime` | Integer | `200` | Cooking time in ticks to process a water batch (200 = 10s). |
+| `waterBoilerEnergyConsumption` | Integer | `32` | Energy consumption rate in FE/t when heated electrically. |
+
+---
+
+## 3. `compat.toml` / `compat.json`
+
+### `[compatibility]`
+| Key | Type | Default | Description |
+| :--- | :---: | :---: | :--- |
+| `appleSkinThirstTooltip` | Boolean | `true` | Display YAT thirst/quenched values on item tooltips with AppleSkin. |
+| `appleSkinThirstHudPreview` | Boolean | `true` | Preview hydration restoration on the HUD droplet bar with AppleSkin. |
+| `toughAsNailsMode` | Enum | `"AUTO_DISABLE_YAT"` | Tough As Nails mode: `OFF`, `AUTO_DISABLE_YAT`, `ITEMS_ONLY`, `FORCE_YAT`. |
+| `coldSweatDehydrationModifier` | Boolean | `true` | Use Cold Sweat body temperature for heat dehydration scaling. |
+| `coldSweatReplacesEnvironmentModifiers` | Boolean | `true` | Let Cold Sweat body temperature replace biome/Nether environment modifiers. |
+| `coldSweatHotBodyTemperature` | Double | `50.0` | Body temperature threshold where extra dehydration begins. |
+| `coldSweatBurningBodyTemperature` | Double | `100.0` | Body temperature threshold where dehydration multiplier hits maximum. |
+| `coldSweatMaxDehydrationModifier` | Double | `1.75` | Maximum dehydration multiplier at or above burning temperature. |
+| `supernaturalVampireSuspendsThirst` | Boolean | `true` | Suspend thirst and hide HUD for Supernatural vampires. |
+| `vampirismVampireSuspendsThirst` | Boolean | `true` | Suspend thirst and hide HUD for Vampirism vampires. |
+| `environmentzDehydrationModifier` | Boolean | `true` | Scale dehydration with EnvironmentZ body temperature (Fabric). |
+| `environmentzReplacesEnvironmentModifiers` | Boolean | `true` | Replace biome/Nether climate scaling with EnvironmentZ body temperature (Fabric). |
+| `environmentzTemperatureTiers` | List | `[]` | Configurable temperature thresholds and multipliers (e.g. `[{"threshold": 20, "modifier": 1.0}]`). |
+| `environmentzShowTemperatureText` | Boolean | `true` | Show temperature text overlay alongside EnvironmentZ thermometer icon (Fabric). |
+| `environmentzTemperatureTextType` | String | `"PLAYER"` | Display mode: `"PLAYER"` (body temp) or `"THERMOMETER"` (ambient temp). |
+| `environmentzTemperatureTextUnit` | String | `""` | Temperature unit suffix (e.g. `"°C"`). |
+| `environmentzTemperatureTextXOffset` | Integer | `0` | Horizontal pixel offset for temperature text. |
+| `environmentzTemperatureTextYOffset` | Integer | `0` | Vertical pixel offset for temperature text. |
+| `environmentzTemperatureTextColor` | Integer | `16777215` | Hex RGB color integer for temperature text (default: `0xFFFFFF`). |
+
+---
+
+## 4. `client.toml` / `client.json`
+
+### `[hud]`
+| Key | Type | Default | Description |
+| :--- | :---: | :---: | :--- |
+| `hudXOffset` | Integer | `0` | Horizontal pixel offset for the thirst droplets HUD bar (positive = right). |
+| `hudYOffset` | Integer | `0` | Vertical pixel offset for the thirst droplets HUD bar (positive = down). |

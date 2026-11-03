@@ -1,56 +1,72 @@
 # Drinks
 
-Yet-Another-Thirst features various ways to quench your thirst, ranging from drinking direct environmental water to crafting custom beverages and consuming mod-supported drinks.
+Yet-Another-Thirst offers diverse ways to quench thirst, from natural sources to handcrafted drinks and extensive third-party mod beverages.
 
 ## Environmental Drinking
 
 ### 1. Rain Drinking
-If it is raining in your location, you can quench your thirst by looking directly up into the sky. (Can be disabled via `drinkRainWater` in config).
+- When standing in the rain, look directly up into the sky to drink falling raindrops.
+- Can be toggled via `drinkRainWater` in `common.toml` / `common.json`.
+- Triggers the **Singin' in the Rain** advancement.
 
 ### 2. Hand Drinking
-You can drink directly from open water blocks (rivers, oceans, lakes) by **Shift + Right-Clicking** the water block with an empty hand.
-- Disabled by default for balance (enable via `canDrinkByHand` in config).
-- Restores `3` thirst and `2` quenched bonus by default.
-- Purity effects from the water source apply directly to the player when hand drinking.
+- **Shift + Right-Click** an open water source block with an empty hand to drink directly from it.
+- Disabled by default for gameplay balance (`canDrinkByHand = false`).
+- By default, restores `3` thirst and `2` quenched points (`handDrinkingThirst`, `handDrinkingQuenched`).
+- Requires both hands to be empty if `drinkBothHandsNeeded = true`.
+- Applies the purity debuffs of the source block directly to the player.
+- Triggers the **Desperate Measures** advancement.
 
 ---
 
-## Mod Beverages
+## Custom Drink Items
 
-Yet-Another-Thirst adds several custom drinkable items:
-
-- **Terracotta Water Bowl**: Crafted by filling a terracotta bowl from a water source/cauldron.
-- **Wooden Water Bowl**: Crafted by filling a wooden bowl from a water source/cauldron.
+| Item | ID | Thirst | Quenched | Boilable |
+| :--- | :--- | :---: | :---: | :---: |
+| **Terracotta Water Bowl** | `yet_another_thirst:terracotta_water_bowl` | `5` | `7` | Yes |
+| **Wooden Water Bowl** | `yet_another_thirst:wooden_water_bowl` | `5` | `7` | No |
 
 ---
 
-## Vanilla & Compatibility Drinks
+## Built-in Drink Values
 
-A large number of items are registered as drinks by default. Below is a summary of built-in drink configurations:
+Yet-Another-Thirst comes with built-in hydration values for vanilla items and numerous popular mods. No manual configuration is required.
 
 ### Vanilla Minecraft
-- **Water Bottle** (`minecraft:potion` with water): Restores `6` thirst, `8` quenched.
-- **Honey Bottle**: Restores `3` thirst, `4` quenched.
-- **Milk Bucket**: Restores `2` thirst, `4` quenched.
+- **Water Bottle** (`minecraft:potion` with water): `6` thirst, `8` quenched
+- **Honey Bottle**: `3` thirst, `4` quenched
+- **Milk Bucket**: `2` thirst, `4` quenched
 
-### Modded Compatibility Drinks
-Yet-Another-Thirst provides out-of-the-box configuration support for several popular mods:
+### Modded Beverages
 
-| Mod | Beverages Supported |
+| Mod Namespace | Supported Drinks & Items |
 | :--- | :--- |
-| **Farmers Delight** | Apple Cider, Melon Juice, Milk Bottle |
-| **Farmer's Respite** | Green Tea, Yellow Tea, Black Tea, Rose Hip Tea, Dandelion Tea, Gambler's Tea, Coffee, and their strong/long variants. |
-| **Brewin' and Chewin'** | Beer, Vodka, Rice Wine, Mead, Egg Grog, Glittering Grenadine, Bloody Mary, Salty Folly, Pale Jane, Saccharine Rum, Strongroot Ale, Dread Nog, Kombucha, Red Rum, Steel Toe Stout |
-| **Collectors Reap** | Pink Limeade, Berry Limeade, Limeade, Pomegranate Black Tea, Lime Green Tea |
-| **Tough As Nails** | Canteens (Leather, Copper, Iron, Gold, Diamond, Netherite) and Water Bottles (Dirty, Purified) |
-| **Cold Sweat** | Filled Waterskins (Normal, Cold, Hot) |
-| **Supernatural** | Blood Bottle |
-| **Brewery** | Beers (Barley, Haley, Hops, Nettle, Oat, Wheat), Dark Brew, Whiskeys (AK, Carrascon, Cristel Walker, Jamesons, etc.) |
-| **Farm & Charm** | Nettle Tea, Ribwort Tea, Strawberry Tea (cups and pots) |
+| **Create** (`create`) | Builder's Tea |
+| **Farmer's Delight** (`farmersdelight`) | Apple Cider, Melon Juice, Milk Bottle, Soups, Stews |
+| **Farmer's Respite** (`farmersrespite`) | Green, Yellow, Black, Rose Hip, Dandelion, and Gambler's Teas; Coffee, Melon Juice, Apple Cider (including Long and Strong variants) |
+| **Brewin' and Chewin'** (`brewinandchewin`) | Beer, Vodka, Rice Wine, Mead, Egg Grog, Glittering Grenadine, Bloody Mary, Salty Folly, Pale Jane, Saccharine Rum, Strongroot Ale, Dread Nog, Kombucha, Red Rum, Steel Toe Stout |
+| **Collector's Reap** (`collectorsreap`) | Pink Limeade, Berry Limeade, Limeade, Pomegranate Black Tea, Lime Green Tea, Popsicles |
+| **Farm & Charm** (`farm_and_charm`) | Nettle Tea, Ribwort Tea, Strawberry Tea (cups and pots), Soups, Fruit Dishes |
+| **Tough As Nails** (`toughasnails`) | Canteens (Leather, Copper, Iron, Gold, Diamond, Netherite), Water Bottles (Dirty, Purified), Juices, Ice Cream |
+| **Cold Sweat** (`cold_sweat`) | Filled Waterskins (Normal, Cold, Hot) |
+| **Supernatural** (`supernatural`) | Blood Bottle |
+| **[Let's Do] Brewery** (`brewery`) | Beers (Barley, Haley, Hops, Nettle, Oat, Wheat), Dark Brew, Whiskeys (AK, Carrascon, Cristel Walker, Jamesons) |
+| **[Let's Do] Bakery** (`bakery`) | Cakes, Pies, Cupcakes, Pastries |
+| **[Let's Do] Beachparty** (`beachparty`) | Open Coconut, Cocktails, Milkshakes, Popsicles, Ice Creams, Sundaes |
+| **[Let's Do] HerbalBrews** (`herbalbrews`) | Green, Black, Hibiscus, Lavender, Yerba Mate, Rooibos, and Oolong Teas; Coffee, Milk Coffee, Flasks |
+| **Vanilla Delight** (`vanilladelight`) | Juices, Teas, Milkshakes, Fruit Slices, Salads, Stews, Custards, Puddings, Pie Slices |
+| **Fruits Delight** (`fruitsdelight`) | Juices, Teas, Fruit Wines, Fruits, Popsicles, Shaved Ice, Jellies |
+| **Delightful** (`delightful`) | Teas, Lavender/Azalea Drinks, Prickly Pear Juice, Milkshakes, Jam Jars, Popsicles, Ice Creams |
+| **Hearth & Harvest** (`hearthandharvest`) | Goat/Chocolate Milk, Fruit Juices, Beer, Root Beer, Hard Cider, Mead, Moonshine, Fruit Wines, Jams, Pickled Vegetables |
+| **Crock Pot** (`crockpot`) | Milk Bottle, Syrup, Avaj, Hot Cocoa, Veg Stinger, Teas, Gazpacho, Soups, Stews, Popsicles, Ice Cream |
 
 ---
 
-## AppleSkin Integration
-When **AppleSkin** is installed:
-- Thirst and quenched restoration values are appended directly to drink tooltips.
-- The thirst HUD previews the restoration amounts when holding a drink.
+## Tooltip & HUD Integrations
+
+### AppleSkin Integration
+- **Tooltip Values**: Appends thirst and quenched icons and restoration numbers to item tooltips.
+- **HUD Preview**: Flashes predicted hydration restoration on the droplet bar when holding drink items.
+
+### Jade Integration
+- Shows hydration values and drink icons directly inside the Jade HUD tooltip.
